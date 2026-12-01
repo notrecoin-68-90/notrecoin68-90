@@ -1,3 +1,13 @@
+<script>
+  (function () {
+    var targetOrigin = 'https://notrecoin68-90.netlify.app';
+    if (window.location.hostname === 'edouarddibello-web.github.io') {
+      var suffix = window.location.pathname.replace(/^\/notrecoin68-90\/?/, '/') + window.location.search + window.location.hash;
+      if (suffix === '') suffix = '/';
+      window.location.replace(targetOrigin + suffix);
+    }
+  })();
+</script>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
