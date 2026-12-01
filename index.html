@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NotreCoin — Annonces d'occasion 68 & 90</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --text: #0f2537;
+      --muted: #526373;
+      --primary: #0f2537;
+      --primary-hover: #1b3c57;
+      --accent: #c99b4e;
+      --accent-dark: #a97f38;
+      --danger: #b42318;
+      --danger-bg: #fdecea;
+      --border: #dfd9cc;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 3px solid var(--accent);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.75rem;
+    }
+
+    .brand-logo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      box-shadow: 0 5px 16px rgba(15, 37, 55, 0.25);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.65rem 1.15rem;
+      border-radius: 999px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 0.42rem 0.85rem; font-size: 0.82rem; }
+    .btn-navy { background: var(--primary); color: #fff; }
+    .btn-navy:hover { background: var(--primary-hover); }
+    .btn-gold { background: var(--accent); color: #0f2537; }
+    .btn-gold:hover { background: var(--accent-dark); color: #fff; }
+    .btn-light { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #f5c2c0; }
+    .btn-fav {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-fav.active {
+      background: #fff7e6;
+      color: #8b6220;
+      border-color: var(--accent);
+    }
+
+    .msg-count {
+      background: var(--accent);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-left: 0.2rem;
+    }
+
+    .hero {
+      max-width: 1120px;
+      margin: 1.75rem auto 1rem;
+      padding: 2.5rem 1.75rem;
+      background: linear-gradient(135deg, #0b1c2b 0%, #1a3a54 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-text { flex: 1 1 300px; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(201, 155, 78, 0.22);
+      color: #f7d89c;
+      border: 1px solid var(--accent);
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 0.7rem; }
+    .hero p { color: #e2ecf5; margin-bottom: 1.35rem; max-width: 520px; font-size: 1.04rem; }
+
+    .hero-logo-box {
+      flex: 0 1 480px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
+      border-radius: 24px;
+      border: 3px solid var(--accent);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      background: #0f2537;
+    }
+
+    .hero-logo {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.5rem auto 2rem;
+      padding: 0 1.25rem;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .ad-banner-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.65rem 1rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ad-banner-tag {
+      position: absolute;
+      top: 0.4rem;
+      left: 0.65rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .ad-banner-slot {
+      width: 100%;
+      max-width: 728px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ad-placeholder {
+      width: 100%;
+      padding: 0.55rem 0.9rem;
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      background: #fbf8f1;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .ad-placeholder strong {
+      color: var(--primary);
+    }
+
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .cats { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .cat-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .search {
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      min-width: 220px;
+      font: inherit;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 37, 55, 0.08);
+    }
+
+    .thumb {
+      height: 175px;
+      background: #e9eef2;
+      display: grid;
+      place-items: center;
+      font-size: 3rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-fav-btn {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--primary);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(15, 37, 55, 0.18);
+    }
+
+    .card-fav-btn.active {
+      background: #fff7e6;
+      border-color: var(--accent);
+      color: #a97f38;
+    }
+
+    .card-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .tag { font-size: 0.78rem; font-weight: 700; color: var(--accent-dark); margin-bottom: 0.25rem; }
+    .title { font-size: 1.08rem; margin-bottom: 0.35rem; }
+    .desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .info { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .pub-date { font-size: 0.76rem; color: var(--muted); margin-bottom: 0.65rem; }
+
+    .owner-metrics {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f6f2e7;
+      border: 1px solid #e6d5b2;
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-owner-metrics {
+      background: #f6f2e7;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .price { font-weight: 800; font-size: 1.08rem; color: var(--primary); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 55, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .modal-detail { max-width: 640px; }
+
+    .detail-photo {
+      width: 100%;
+      max-height: 320px;
+      background: #e9eef2;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .detail-photo img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .gallery-thumbs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .gallery-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      background: #e9eef2;
+    }
+
+    .gallery-thumb.active { border-color: var(--accent); }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-map-box {
+      margin-bottom: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e6eef3;
+    }
+
+    .detail-map-head {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #fbf8f1;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .detail-map-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    #detailMapCanvas {
+      width: 100%;
+      height: 250px;
+      z-index: 1;
+      background: #e6eef3;
+    }
+
+    .map-footer-bar {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 13, 22, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 250;
+      gap: 0.9rem;
+    }
+
+    .lightbox-bg.open { display: flex; }
+
+    .lightbox-top {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover { background: rgba(201, 155, 78, 0.85); color: #0f2537; }
+
+    .lightbox-stage {
+      width: 100%;
+      max-width: 980px;
+      flex: 1;
+      max-height: 75vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: relative;
+    }
+
+    .lightbox-img-wrap {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox-nav-btn {
+      background: rgba(201, 155, 78, 0.92);
+      color: #0f2537;
+      border: none;
+      border-radius: 999px;
+      width: 46px;
+      height: 46px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox-nav-btn:hover { background: #f7dc9a; }
+
+    .lightbox-thumbs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 980px;
+    }
+
+    .lightbox-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      padding: 0;
+      background: #0f2537;
+      cursor: pointer;
+    }
+
+    .lightbox-thumb.active { border-color: var(--accent); transform: scale(1.06); }
+
+    .lightbox-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .edit-photos-list {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .edit-photo-item {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e9eef2;
+    }
+
+    .edit-photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(180, 35, 24, 0.92);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .detail-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .seller-contact-info {
+      background: #f4f7fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .detail-desc {
+      white-space: pre-line;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .detail-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-box {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .contact-box.open { display: block; }
+
+    .msg-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .msg-ad {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .reply-thread {
+      margin-top: 0.65rem;
+      padding-left: 0.75rem;
+      border-left: 3px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .reply-bubble {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.86rem;
+    }
+
+    .reply-form {
+      margin-top: 0.65rem;
+      display: none;
+      gap: 0.5rem;
+    }
+
+    .reply-form.open { display: flex; flex-direction: column; }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text); }
+
+    form { display: flex; flex-direction: column; gap: 0.75rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font: inherit;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <img src="logo-notrecoin.jpg" alt="Logo NotreCoin" class="brand-logo" />
+        <span>NotreCoin</span>
+      </a>
+      <div class="nav-right" id="navRight"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <span class="hero-badge">Haut-Rhin (68) · Territoire de Belfort (90)</span>
+        <h1>NotreCoin — Occasion, Location, Immobilier & Emploi</h1>
+        <p>
+          Meublement, automobile et moto, électroménager, équipements, immobilier à vendre ou à louer, location, offres et demandes d'emploi et divers entre membres de la communauté.
+          Cliquez sur une annonce pour voir tous les détails et échanger avec l'annonceur.
+        </p>
+        <button class="btn btn-gold" id="heroPostBtn">+ Déposer une annonce</button>
+      </div>
+      <div class="hero-logo-box">
+        <img src="logo-notrecoin.jpg" alt="Logo officiel NotreCoin" class="hero-logo" />
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card">
+          <span class="stat-label">Inscrits</span>
+          <span class="stat-value" id="countInscrits">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Visites</span>
+          <span class="stat-value" id="countVisites">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Annonces</span>
+          <span class="stat-value" id="countAnnonces">0</span>
+        </div>
+      </div>
+
+      <aside class="ad-banner-wrap" aria-label="Publicité sponsorisée">
+        <span class="ad-banner-tag">Sponsorisé</span>
+        <div class="ad-banner-slot" id="adSlotContent">
+          <div class="ad-placeholder" id="adDefaultPlaceholder">
+            <strong>Emplacement pub NotreCoin</strong> — Collez ici votre code régie (ex. Google AdSense ou bannière partenaire locale 68/90) pour générer des revenus.
+          </div>
+        </div>
+      </aside>
+
+      <div class="bar">
+        <div class="cats" id="cats">
+          <button class="cat-btn active" data-cat="Tous">Tous</button>
+          <button class="cat-btn" data-cat="Favoris" id="favFilterBtn">Favoris (0)</button>
+          <button class="cat-btn" data-cat="Meublement">Meublement</button>
+          <button class="cat-btn" data-cat="Automobile et moto">Automobile et moto</button>
+          <button class="cat-btn" data-cat="Électroménager">Électroménager</button>
+          <button class="cat-btn" data-cat="Équipements">Équipements</button>
+          <button class="cat-btn" data-cat="Immobilier">Immobilier</button>
+          <button class="cat-btn" data-cat="Louer">Louer</button>
+          <button class="cat-btn" data-cat="Offre d'emploi">Offre d'emploi</button>
+          <button class="cat-btn" data-cat="Demande d'emploi">Demande d'emploi</button>
+          <button class="cat-btn" data-cat="Divers">Divers</button>
+        </div>
+        <input type="search" class="search" id="searchInput" placeholder="Rechercher..." />
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <div class="lightbox-bg" id="lightboxModal" onclick="handleLightboxBackdropClick(event)">
+    <div class="lightbox-top">
+      <span id="lbCaption">Photo</span>
+      <span id="lbCounter">1 / 1</span>
+      <button type="button" class="lightbox-close" id="closeLightbox" aria-label="Fermer la visionneuse">×</button>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav-btn" id="lbPrevBtn" aria-label="Photo précédente">‹</button>
+      <div class="lightbox-img-wrap">
+        <img id="lbImage" src="" alt="Photo agrandie" />
+      </div>
+      <button type="button" class="lightbox-nav-btn" id="lbNextBtn" aria-label="Photo suivante">›</button>
+    </div>
+    <div class="lightbox-thumbs" id="lbThumbs"></div>
+  </div>
+
+  <div class="modal-bg" id="detailModal">
+    <div class="modal modal-detail">
+      <div class="modal-top">
+        <h3 id="dTitle">Titre</h3>
+        <button class="close" id="closeDetail">×</button>
+      </div>
+      <div class="detail-photo" id="dPhoto"></div>
+      <div class="gallery-thumbs" id="dThumbs"></div>
+      <div class="detail-meta" id="dMeta"></div>
+      <div style="font-size:1.35rem; font-weight:800; color:var(--primary); margin-bottom:0.65rem;" id="dPrice"></div>
+      <div class="detail-owner-metrics" id="dOwnerMetrics" style="display:none;"></div>
+      <div class="seller-contact-info" id="dContactInfo"></div>
+      <p class="detail-desc" id="dDesc"></p>
+      <div class="detail-map-box" id="dMapBox" style="display:none;">
+        <div class="detail-map-head">
+          <span id="dMapTitle">Carte du lieu</span>
+          <span class="detail-map-sub" id="dMapSub">Zone approximative</span>
+        </div>
+        <div id="detailMapCanvas"></div>
+        <div class="map-footer-bar">
+          <span id="dMapCoords"></span>
+          <span id="dMapSource">OSM France</span>
+        </div>
+      </div>
+      <div class="detail-actions" id="dActions"></div>
+
+      <div class="contact-box" id="contactBox">
+        <h4 id="contactHeading" style="margin-bottom:0.65rem;">Envoyer un message au vendeur</h4>
+        <form id="contactForm">
+          <input type="text" id="cName" placeholder="Votre prénom / pseudo NotreCoin" required />
+          <input type="text" id="cPhoneOrEmail" placeholder="Votre téléphone ou email pour être recontacté" required />
+          <textarea id="cMsg" rows="3" placeholder="Bonjour, l'annonce est-elle toujours disponible ?" required></textarea>
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+            <button type="button" class="btn btn-light" id="cancelContactBtn">Annuler</button>
+            <button type="submit" class="btn btn-gold" id="contactSubmitBtn">Envoyer le message</button>
+          </div>
+          <p id="contactSent" style="color:var(--primary); font-weight:700; font-size:0.9rem; display:none;"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="inboxModal">
+    <div class="modal modal-detail">
+      <div class="modal-top">
+        <h3>Mes messages NotreCoin</h3>
+        <button class="close" id="closeInbox">×</button>
+      </div>
+      <div id="inboxList"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <div class="modal-top">
+        <h3 id="authTitle">Inscription</h3>
+        <button class="close" id="closeAuth">×</button>
+      </div>
+      <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+        <button type="button" class="btn btn-navy" id="switchRegister">Inscription</button>
+        <button type="button" class="btn btn-light" id="switchLogin">Connexion</button>
+      </div>
+      <form id="authForm">
+        <div id="pseudoField">
+          <input type="text" id="authName" placeholder="Votre pseudo" />
+        </div>
+        <input type="email" id="authEmail" placeholder="Votre email" required />
+        <input type="password" id="authPass" placeholder="Mot de passe (6 caractères min.)" required />
+        <p id="authMsg" style="color:#b42318; font-size:0.85rem; display:none;"></p>
+        <button type="submit" class="btn btn-navy" id="authSubmit">Créer le compte</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="postModal">
+    <div class="modal">
+      <div class="modal-top">
+        <h3>Nouvelle annonce</h3>
+        <button class="close" id="closePost">×</button>
+      </div>
+      <form id="postForm">
+        <input type="text" id="pTitle" placeholder="Titre (ex. Canapé, Clio, Moto, Poste technicien...)" required />
+        <select id="pCat">
+          <option value="Meublement">Meublement</option>
+          <option value="Automobile et moto">Automobile et moto</option>
+          <option value="Électroménager">Électroménager</option>
+          <option value="Équipements">Équipements</option>
+          <option value="Immobilier">Immobilier</option>
+          <option value="Louer">Louer</option>
+          <option value="Offre d'emploi">Offre d'emploi</option>
+          <option value="Demande d'emploi">Demande d'emploi</option>
+          <option value="Divers">Divers</option>
+        </select>
+        <div id="pImmoTypeWrap" style="display:none;">
+          <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:0.3rem;">Type d'annonce immobilière</label>
+          <select id="pImmoType">
+            <option value="À vendre">À vendre</option>
+            <option value="À louer">À louer</option>
+          </select>
+        </div>
+        <input type="number" id="pPrice" min="0" placeholder="Prix en € (ou loyer / mois, tarif / jour si Louer, optionnel emploi)" required />
+        <input type="text" id="pLoc" placeholder="Lieu / État ou secteur (ex. Mulhouse, Belfort, F3 68 m²...)" required />
+        <input type="text" id="pContact" placeholder="Téléphone ou pseudo Facebook (optionnel)" />
+        <label style="font-size:0.85rem; font-weight:600;">Photos de l'article / du bien (plusieurs possibles)</label>
+        <input type="file" id="pPhoto" accept="image/*" multiple />
+        <div class="edit-photos-list" id="pPreviewList"></div>
+        <textarea id="pDesc" rows="3" placeholder="Description complète (détails, disponibilités, conditions...)" required></textarea>
+        <p id="postMsg" style="color:#b42318; font-size:0.85rem; display:none;"></p>
+        <button type="submit" class="btn btn-gold" id="postSubmitBtn">Publier</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <div class="modal-top">
+        <h3>Modifier l'annonce</h3>
+        <button class="close" id="closeEdit">×</button>
+      </div>
+      <form id="editForm">
+        <input type="text" id="eTitle" placeholder="Titre" required />
+        <select id="eCat">
+          <option value="Meublement">Meublement</option>
+          <option value="Automobile et moto">Automobile et moto</option>
+          <option value="Électroménager">Électroménager</option>
+          <option value="Équipements">Équipements</option>
+          <option value="Immobilier">Immobilier</option>
+          <option value="Louer">Louer</option>
+          <option value="Offre d'emploi">Offre d'emploi</option>
+          <option value="Demande d'emploi">Demande d'emploi</option>
+          <option value="Divers">Divers</option>
+        </select>
+        <div id="eImmoTypeWrap" style="display:none;">
+          <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:0.3rem;">Type d'annonce immobilière</label>
+          <select id="eImmoType">
+            <option value="À vendre">À vendre</option>
+            <option value="À louer">À louer</option>
+          </select>
+        </div>
+        <input type="number" id="ePrice" min="0" placeholder="Prix en € (ou loyer / mois, tarif / jour si Louer, optionnel emploi)" required />
+        <input type="text" id="eLoc" placeholder="Lieu / État ou secteur" required />
+        <input type="text" id="eContact" placeholder="Téléphone ou pseudo Facebook (optionnel)" />
+
+        <label style="font-size:0.85rem; font-weight:600;">Photos actuelles (cliquez sur × pour retirer)</label>
+        <div class="edit-photos-list" id="eExistingPhotos"></div>
+
+        <label style="font-size:0.85rem; font-weight:600;">Ajouter de nouvelles photos (plusieurs possibles)</label>
+        <input type="file" id="ePhoto" accept="image/*" multiple />
+        <div class="edit-photos-list" id="eNewPhotosPreview"></div>
+
+        <textarea id="eDesc" rows="3" placeholder="Description complète..." required></textarea>
+        <p id="editMsg" style="color:#b42318; font-size:0.85rem; display:none;"></p>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-light" id="cancelEditBtn">Annuler</button>
+          <button type="submit" class="btn btn-gold" id="editSubmitBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>© 2026 NotreCoin — Haut-Rhin (68) & Territoire de Belfort (90)</footer>
+
+  <script>
+    const SUPABASE_URL = "https://mvmzryxycfuzfyvgzdkz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_VywoZSqHAeEz_1I_B67LVQ_7nXILNrv";
+    const BUCKET_NAME = "annonces-photos";
+    const STATS_ROW_ID = "notrecoin";
+    const AD_SLOT_HTML = "";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let session = null;
+    let user = null;
+    let ads = [];
+    let messages = [];
+    let readMessageIds = new Set();
+    let favoriteIds = new Set();
+    let favCountsByAd = {};
+    let localViewsByAd = {};
+    let localFavDeltaByAd = {};
+    let localImmoTypeByAd = {};
+    let stats = { inscrits: 0, visites: 0 };
+    let mode = "register";
+    let selectedCat = "Tous";
+    let query = "";
+    let activeAdId = null;
+    let currentDetailPhotoIndex = 0;
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+    let lightboxTitle = "";
+    let editingAdId = null;
+    let editKeptPhotos = [];
+    let editAddedFiles = [];
+    let postSelectedFiles = [];
+    let isSavingEdit = false;
+    let isPublishingAd = false;
+    let detailMapInstance = null;
+    let detailMapToken = 0;
+    const geocodeCache = new Map();
+
+    const emojiByCat = {
+      "Meublement": "🪑",
+      "Automobile et moto": "🚗",
+      "Automobile": "🚗",
+      "Électroménager": "🔌",
+      "Équipements": "🧳",
+      "Immobilier": "🏠",
+      "Louer": "🔧",
+      "Offre d'emploi": "💼",
+      "Demande d'emploi": "🙋",
+      "Divers": "✨"
+    };
+
+    function destroyDetailMap() {
+      if (detailMapInstance) {
+        detailMapInstance.remove();
+        detailMapInstance = null;
+      }
+      const box = document.getElementById("dMapBox");
+      if (box) box.style.display = "none";
+    }
+
+    function extractLocationCandidate(lieuEtat) {
+      if (!lieuEtat || typeof lieuEtat !== "string") return "";
+      let base = lieuEtat.split("·")[0].split("|")[0].split("/")[0].trim();
+      base = base
+        .replace(/\b(bon état|très bon état|état neuf|neuf|à rénover|f[1-6]|t[1-6]|\d+\s*m²)\b/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      return base;
+    }
+
+    async function resolveLocationCoords(lieuEtat) {
+      const cleaned = extractLocationCandidate(lieuEtat);
+      if (!cleaned || cleaned.length < 2) return null;
+      if (geocodeCache.has(cleaned.toLowerCase())) {
+        return geocodeCache.get(cleaned.toLowerCase());
+      }
+
+      const queries = [`${cleaned}, France`];
+      if (!/\b(68|90)\b/.test(cleaned)) {
+        queries.push(`${cleaned}, Haut-Rhin, France`);
+        queries.push(`${cleaned}, Territoire de Belfort, France`);
+      }
+
+      for (const q of queries) {
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fr&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { headers: { "Accept-Language": "fr" } });
+          if (!res.ok) continue;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const lat = Number(rows[0].lat);
+            const lon = Number(rows[0].lon);
+            if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+              const shortLabel = (rows[0].display_name || cleaned).split(",").slice(0, 2).join(",").trim();
+              const result = { lat, lon, label: shortLabel };
+              geocodeCache.set(cleaned.toLowerCase(), result);
+              return result;
+            }
+          }
+        } catch (_err) {}
+      }
+
+      geocodeCache.set(cleaned.toLowerCase(), null);
+      return null;
+    }
+
+    async function renderDetailMap(ad) {
+      const token = ++detailMapToken;
+      destroyDetailMap();
+      if (!ad || !ad.lieu_etat || typeof window.L === "undefined") return;
+
+      const coords = await resolveLocationCoords(ad.lieu_etat);
+      if (token !== detailMapToken) return;
+      if (!coords) return;
+
+      const box = document.getElementById("dMapBox");
+      const titleEl = document.getElementById("dMapTitle");
+      const subEl = document.getElementById("dMapSub");
+      const coordsEl = document.getElementById("dMapCoords");
+      const sourceEl = document.getElementById("dMapSource");
+      const canvasEl = document.getElementById("detailMapCanvas");
+      if (!box || !canvasEl) return;
+
+      titleEl.textContent = `Lieu : ${coords.label}`;
+      subEl.textContent = "Zone approximative · Villages voisins";
+      if (coordsEl) {
+        coordsEl.textContent = `Position : ${coords.lat.toFixed(4)}°N, ${coords.lon.toFixed(4)}°E`;
+      }
+      if (sourceEl) {
+        sourceEl.textContent = "Fond : OpenStreetMap France";
+      }
+      box.style.display = "block";
+
+      detailMapInstance = window.L.map(canvasEl, {
+        center: [coords.lat, coords.lon],
+        zoom: 12,
+        scrollWheelZoom: false
+      });
+
+      const osmFrLayer = window.L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "© OpenStreetMap France"
+      });
+
+      const esriLayer = window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18,
+        attribution: "© Esri"
+      });
+
+      let fallbackTriggered = false;
+      osmFrLayer.on("tileerror", () => {
+        if (fallbackTriggered || !detailMapInstance || token !== detailMapToken) return;
+        fallbackTriggered = true;
+        if (sourceEl) sourceEl.textContent = "Fond : Esri WorldStreetMap";
+        detailMapInstance.removeLayer(osmFrLayer);
+        esriLayer.addTo(detailMapInstance);
+      });
+
+      osmFrLayer.addTo(detailMapInstance);
+
+      window.L.circle([coords.lat, coords.lon], {
+        radius: 1500,
+        color: "#0f2537",
+        weight: 2,
+        fillColor: "#c99b4e",
+        fillOpacity: 0.22
+      }).addTo(detailMapInstance).bindPopup(coords.label);
+
+      setTimeout(() => {
+        if (detailMapInstance && token === detailMapToken) {
+          detailMapInstance.invalidateSize();
+        }
+      }, 100);
+    }
+
+    function mountAdSlot() {
+      const slot = document.getElementById("adSlotContent");
+      if (!slot) return;
+      if (AD_SLOT_HTML && AD_SLOT_HTML.trim()) {
+        slot.innerHTML = AD_SLOT_HTML;
+        slot.querySelectorAll("script").forEach(oldScript => {
+          const newScript = document.createElement("script");
+          Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+          newScript.textContent = oldScript.textContent;
+          oldScript.replaceWith(newScript);
+        });
+      }
+    }
+
+    function isJobCategory(cat) {
+      return cat === "Offre d'emploi" || cat === "Demande d'emploi";
+    }
+
+    function syncPriceRequirement(catSelectId, priceInputId) {
+      const catEl = document.getElementById(catSelectId);
+      const priceEl = document.getElementById(priceInputId);
+      if (!catEl || !priceEl) return;
+      if (isJobCategory(catEl.value)) {
+        priceEl.required = false;
+        priceEl.placeholder = "Rémunération / tarif en € (optionnel)";
+      } else {
+        priceEl.required = true;
+        priceEl.placeholder = "Prix en € (ou loyer / mois, tarif / jour si Louer)";
+      }
+    }
+
+    function loadLocalImmoTypes() {
+      try {
+        localImmoTypeByAd = JSON.parse(localStorage.getItem("notrecoin_immo_type") || "{}") || {};
+      } catch (_e) {
+        localImmoTypeByAd = {};
+      }
+    }
+
+    function saveLocalImmoTypes() {
+      localStorage.setItem("notrecoin_immo_type", JSON.stringify(localImmoTypeByAd));
+    }
+
+    function getImmoType(ad) {
+      if (!ad || ad.categorie !== "Immobilier") return "";
+      if (ad.type_immo === "À vendre" || ad.type_immo === "À louer") {
+        return ad.type_immo;
+      }
+      const idStr = String(ad.id);
+      if (localImmoTypeByAd[idStr] === "À vendre" || localImmoTypeByAd[idStr] === "À louer") {
+        return localImmoTypeByAd[idStr];
+      }
+      const txt = `${ad.titre || ""} ${ad.description || ""}`.toLowerCase();
+      if (txt.includes("à louer") || txt.includes("location") || txt.includes("loyer")) {
+        return "À louer";
+      }
+      return "À vendre";
+    }
+
+    function formatCategoryLabel(ad) {
+      if (ad.categorie === "Immobilier") {
+        const sub = getImmoType(ad);
+        return sub ? `Immobilier · ${sub}` : "Immobilier";
+      }
+      return ad.categorie;
+    }
+
+    function formatPrice(ad) {
+      const rawPrice = Number(ad.prix || 0);
+      if (isJobCategory(ad.categorie) && (!rawPrice || rawPrice <= 0)) {
+        return "À négocier / NC";
+      }
+      const formatted = rawPrice.toLocaleString("fr-FR");
+      if (ad.categorie === "Louer") {
+        return `${formatted} € / jour`;
+      }
+      if (ad.categorie === "Immobilier") {
+        return getImmoType(ad) === "À louer" ? `${formatted} € / mois` : `${formatted} €`;
+      }
+      return `${formatted} €`;
+    }
+
+    function formatPublishedDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function syncImmoTypeField(catSelectId, wrapId) {
+      const catEl = document.getElementById(catSelectId);
+      const wrapEl = document.getElementById(wrapId);
+      if (!catEl || !wrapEl) return;
+      wrapEl.style.display = catEl.value === "Immobilier" ? "block" : "none";
+    }
+
+    function formatCounter(n) {
+      return Number(n || 0).toLocaleString("fr-FR");
+    }
+
+    function loadLocalAdMetrics() {
+      try {
+        localViewsByAd = JSON.parse(localStorage.getItem("notrecoin_ad_views") || "{}") || {};
+      } catch (_e) {
+        localViewsByAd = {};
+      }
+      try {
+        localFavDeltaByAd = JSON.parse(localStorage.getItem("notrecoin_ad_fav_delta") || "{}") || {};
+      } catch (_e) {
+        localFavDeltaByAd = {};
+      }
+    }
+
+    function saveLocalAdMetrics() {
+      localStorage.setItem("notrecoin_ad_views", JSON.stringify(localViewsByAd));
+      localStorage.setItem("notrecoin_ad_fav_delta", JSON.stringify(localFavDeltaByAd));
+    }
+
+    function getAdViewsCount(ad) {
+      const idStr = String(ad.id);
+      const dbViews = Number(ad.vues || 0);
+      const localViews = Number(localViewsByAd[idStr] || 0);
+      return Math.max(dbViews, localViews);
+    }
+
+    function getAdFavoritesCount(ad) {
+      const idStr = String(ad.id);
+      if (Object.prototype.hasOwnProperty.call(favCountsByAd, idStr)) {
+        return Number(favCountsByAd[idStr] || 0);
+      }
+      const dbFav = Number(ad.favoris_count || 0);
+      const delta = Number(localFavDeltaByAd[idStr] || 0);
+      return Math.max(0, dbFav + delta);
+    }
+
+    function isAdOwner(ad) {
+      if (!user || !ad) return false;
+      if (ad.vendeur_id && ad.vendeur_id === user.id) return true;
+      if (ad.vendeur_pseudo && user.name && ad.vendeur_pseudo.toLowerCase() === user.name.toLowerCase()) return true;
+      return false;
+    }
+
+    async function loadFavoritesCounts() {
+      favCountsByAd = {};
+      try {
+        const { data: rpcData, error: rpcErr } = await sb.rpc("get_favoris_counts");
+        if (!rpcErr && Array.isArray(rpcData)) {
+          rpcData.forEach(row => {
+            favCountsByAd[String(row.annonce_id)] = Number(row.nb_favoris || 0);
+          });
+          return;
+        }
+      } catch (_e) {}
+
+      try {
+        const { data, error } = await sb.from("favoris").select("annonce_id");
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const counts = {};
+          data.forEach(row => {
+            const k = String(row.annonce_id);
+            counts[k] = (counts[k] || 0) + 1;
+          });
+          favCountsByAd = counts;
+        }
+      } catch (_err) {}
+    }
+
+    async function incrementAdViews(ad) {
+      const idStr = String(ad.id);
+      const nextViews = getAdViewsCount(ad) + 1;
+      ad.vues = nextViews;
+      localViewsByAd[idStr] = nextViews;
+      saveLocalAdMetrics();
+
+      if (isAdOwner(ad)) {
+        renderAds();
+        renderDetailOwnerMetrics(ad);
+      }
+
+      try {
+        await sb
+          .from("annonces")
+          .update({ vues: nextViews })
+          .eq("id", ad.id);
+      } catch (_err) {}
+    }
+
+    function renderDetailOwnerMetrics(ad) {
+      const box = document.getElementById("dOwnerMetrics");
+      if (!box) return;
+      if (!isAdOwner(ad)) {
+        box.style.display = "none";
+        box.textContent = "";
+        return;
+      }
+      const vues = getAdViewsCount(ad);
+      const favs = getAdFavoritesCount(ad);
+      box.style.display = "block";
+      box.textContent =
+        `Statistiques de votre annonce : ${formatCounter(vues)} vue${vues > 1 ? "s" : ""} · ${formatCounter(favs)} mise${favs > 1 ? "s" : ""} en favoris`;
+    }
+
+    function renderCounters() {
+      document.getElementById("countInscrits").textContent = formatCounter(stats.inscrits);
+      document.getElementById("countVisites").textContent = formatCounter(stats.visites);
+      document.getElementById("countAnnonces").textContent = formatCounter(ads.length);
+      const favBtn = document.getElementById("favFilterBtn");
+      if (favBtn) {
+        favBtn.textContent = user ? `Favoris (${favoriteIds.size})` : "Favoris";
+      }
+    }
+
+    function getLocalReadKey(userId) {
+      return `notrecoin_read_msgs_${userId}`;
+    }
+
+    function loadLocalReadIds() {
+      readMessageIds = new Set();
+      if (!user) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(getLocalReadKey(user.id)) || "[]");
+        if (Array.isArray(saved)) {
+          saved.forEach(id => readMessageIds.add(String(id)));
+        }
+      } catch (_e) {}
+    }
+
+    function saveLocalReadIds() {
+      if (!user) return;
+      localStorage.setItem(getLocalReadKey(user.id), JSON.stringify([...readMessageIds]));
+    }
+
+    function isMessageUnread(m) {
+      if (!user || !isMyMessage(m)) return false;
+      if (m.lu === true) return false;
+      return !readMessageIds.has(String(m.id));
+    }
+
+    function getLocalFavKey(userId) {
+      return `notrecoin_favs_${userId}`;
+    }
+
+    function isFavoriteAd(adId) {
+      return !!(user && favoriteIds.has(String(adId)));
+    }
+
+    async function loadFavorites() {
+      favoriteIds = new Set();
+      if (!user) {
+        renderCounters();
+        return;
+      }
+
+      const localKey = getLocalFavKey(user.id);
+      try {
+        const savedLocal = JSON.parse(localStorage.getItem(localKey) || "[]");
+        if (Array.isArray(savedLocal)) {
+          savedLocal.forEach(id => favoriteIds.add(String(id)));
+        }
+      } catch (_e) {}
+
+      try {
+        const { data, error } = await sb
+          .from("favoris")
+          .select("annonce_id")
+          .eq("user_id", user.id);
+
+        if (!error && Array.isArray(data)) {
+          favoriteIds = new Set(data.map(row => String(row.annonce_id)));
+          localStorage.setItem(localKey, JSON.stringify([...favoriteIds]));
+        }
+      } catch (_err) {}
+
+      renderCounters();
+    }
+
+    async function toggleFavorite(adId, event) {
+      if (event) event.stopPropagation();
+
+      if (!user) {
+        openAuth("login");
+        return;
+      }
+
+      const idStr = String(adId);
+      const alreadyFav = favoriteIds.has(idStr);
+      const ad = ads.find(a => String(a.id) === idStr);
+
+      if (alreadyFav) {
+        favoriteIds.delete(idStr);
+        localFavDeltaByAd[idStr] = Number(localFavDeltaByAd[idStr] || 0) - 1;
+        if (Object.prototype.hasOwnProperty.call(favCountsByAd, idStr)) {
+          favCountsByAd[idStr] = Math.max(0, Number(favCountsByAd[idStr] || 0) - 1);
+        }
+      } else {
+        favoriteIds.add(idStr);
+        localFavDeltaByAd[idStr] = Number(localFavDeltaByAd[idStr] || 0) + 1;
+        if (Object.prototype.hasOwnProperty.call(favCountsByAd, idStr)) {
+          favCountsByAd[idStr] = Number(favCountsByAd[idStr] || 0) + 1;
+        }
+      }
+
+      localStorage.setItem(getLocalFavKey(user.id), JSON.stringify([...favoriteIds]));
+      saveLocalAdMetrics();
+      renderCounters();
+      renderAds();
+      if (ad && String(activeAdId) === idStr && document.getElementById("detailModal").classList.contains("open")) {
+        openDetail(idStr, { skipViewIncrement: true });
+      }
+
+      try {
+        if (alreadyFav) {
+          await sb
+            .from("favoris")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("annonce_id", idStr);
+        } else {
+          await sb
+            .from("favoris")
+            .insert({ user_id: user.id, annonce_id: idStr });
+        }
+
+        await loadFavoritesCounts();
+        if (ad) {
+          const nextFavCount = getAdFavoritesCount(ad);
+          ad.favoris_count = nextFavCount;
+          await sb
+            .from("annonces")
+            .update({ favoris_count: nextFavCount })
+            .eq("id", ad.id);
+        }
+        renderAds();
+        if (ad && String(activeAdId) === idStr) {
+          renderDetailOwnerMetrics(ad);
+        }
+      } catch (_err) {}
+    }
+
+    async function loadAndIncrementStats() {
+      const localVisites = Number(localStorage.getItem("notrecoin_visites_local") || "0");
+      stats.visites = localVisites;
+      stats.inscrits = Number(localStorage.getItem("notrecoin_inscrits_local") || "0");
+
+      try {
+        const { data: nbUsers, error: rpcErr } = await sb.rpc("get_nb_inscrits");
+        if (!rpcErr && typeof nbUsers === "number") {
+          stats.inscrits = nbUsers;
+          localStorage.setItem("notrecoin_inscrits_local", String(stats.inscrits));
+        }
+      } catch (_e) {}
+
+      try {
+        const { data, error } = await sb
+          .from("compteurs_site")
+          .select("visites, inscrits")
+          .eq("id", STATS_ROW_ID)
+          .single();
+
+        if (!error && data) {
+          const nextVisites = Number(data.visites || 0) + 1;
+          stats.visites = nextVisites;
+          if (!stats.inscrits) {
+            stats.inscrits = Number(data.inscrits || 0);
+          }
+          localStorage.setItem("notrecoin_visites_local", String(stats.visites));
+
+          await sb
+            .from("compteurs_site")
+            .update({ visites: nextVisites, inscrits: stats.inscrits })
+            .eq("id", STATS_ROW_ID);
+        } else {
+          stats.visites = localVisites + 1;
+          localStorage.setItem("notrecoin_visites_local", String(stats.visites));
+        }
+      } catch (_err) {
+        stats.visites = localVisites + 1;
+        localStorage.setItem("notrecoin_visites_local", String(stats.visites));
+      }
+
+      renderCounters();
+    }
+
+    async function incrementInscritsCounter() {
+      const nextInscrits = Number(stats.inscrits || 0) + 1;
+      stats.inscrits = nextInscrits;
+      localStorage.setItem("notrecoin_inscrits_local", String(nextInscrits));
+      renderCounters();
+
+      try {
+        await sb
+          .from("compteurs_site")
+          .update({ inscrits: nextInscrits })
+          .eq("id", STATS_ROW_ID);
+      } catch (_err) {}
+    }
+
+    function getAdPhotos(ad) {
+      if (Array.isArray(ad.photos_urls) && ad.photos_urls.length > 0) {
+        return ad.photos_urls.filter(Boolean);
+      }
+      return ad.photo_url ? [ad.photo_url] : [];
+    }
+
+    function setUserFromSession(sess) {
+      session = sess || null;
+      if (session && session.user) {
+        const meta = session.user.user_metadata || {};
+        const pseudo = meta.pseudo || session.user.email.split("@")[0];
+        user = { id: session.user.id, email: session.user.email, name: pseudo };
+        loadLocalReadIds();
+      } else {
+        user = null;
+        readMessageIds = new Set();
+      }
+    }
+
+    function isMyMessage(m) {
+      if (!user) return false;
+      const uName = (user.name || "").toLowerCase();
+      return (m.acheteur_id && m.acheteur_id === user.id) ||
+             (m.vendeur_pseudo && m.vendeur_pseudo.toLowerCase() === uName) ||
+             (m.acheteur_pseudo && m.acheteur_pseudo.toLowerCase() === uName);
+    }
+
+    function getUserMessagesCount() {
+      if (!user) return 0;
+      return messages.filter(isMessageUnread).length;
+    }
+
+    function renderNav() {
+      const el = document.getElementById("navRight");
+      if (user) {
+        const count = getUserMessagesCount();
+        el.innerHTML = `
+          <span style="font-weight:700; font-size:0.9rem;">${user.name}</span>
+          <button class="btn btn-navy" onclick="openInbox()">Messages <span class="msg-count">${count}</span></button>
+          <button class="btn btn-gold" onclick="openPost()">+ Déposer</button>
+          <button class="btn btn-light" onclick="logout()">Déconnexion</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <button class="btn btn-light" onclick="openAuth('login')">Connexion</button>
+          <button class="btn btn-navy" onclick="openAuth('register')">Inscription</button>
+        `;
+      }
+    }
+
+    function matchesCategoryFilter(adCat, filterCat) {
+      if (filterCat === "Tous" || filterCat === "Favoris") return true;
+      if (filterCat === "Automobile et moto") {
+        return adCat === "Automobile et moto" || adCat === "Automobile";
+      }
+      return adCat === filterCat;
+    }
+
+    function renderAds() {
+      const grid = document.getElementById("grid");
+      const list = ads.filter(a => {
+        const okCat = selectedCat === "Favoris"
+          ? isFavoriteAd(a.id)
+          : matchesCategoryFilter(a.categorie, selectedCat);
+        const okSearch = `${a.titre} ${a.description} ${a.lieu_etat} ${a.categorie} ${getImmoType(a)} ${a.vendeur_pseudo}`
+          .toLowerCase()
+          .includes(query.toLowerCase());
+        return okCat && okSearch;
+      });
+
+      renderCounters();
+
+      if (list.length === 0) {
+        const emptyMsg = selectedCat === "Favoris"
+          ? "Aucune annonce dans vos favoris pour le moment."
+          : "Aucune annonce disponible pour le moment.";
+        grid.innerHTML = `<p style="color:var(--muted);">${emptyMsg}</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(a => {
+        const photos = getAdPhotos(a);
+        const cover = photos[0] || "";
+        const fav = isFavoriteAd(a.id);
+        const owner = isAdOwner(a);
+        const vues = getAdViewsCount(a);
+        const favTotal = getAdFavoritesCount(a);
+        const pubText = formatPublishedDate(a.created_at);
+        return `
+          <article class="card" onclick="openDetail('${a.id}')">
+            <div class="thumb">
+              ${cover ? `<img src="${cover}" alt="${a.titre}" />` : `<span>${emojiByCat[a.categorie] || "📦"}</span>`}
+              <button
+                type="button"
+                class="card-fav-btn ${fav ? "active" : ""}"
+                title="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}"
+                aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}"
+                onclick="toggleFavorite('${a.id}', event)"
+              >${fav ? "★" : "☆"}</button>
+            </div>
+            <div class="card-body">
+              <div class="tag">${formatCategoryLabel(a)}</div>
+              <h3 class="title">${a.titre}</h3>
+              <p class="desc">${a.description}</p>
+              <div class="info">${a.lieu_etat} · Par ${a.vendeur_pseudo}</div>
+              ${pubText ? `<div class="pub-date">Publiée le ${pubText}</div>` : ""}
+              ${owner ? `
+                <div class="owner-metrics">
+                  👁 ${formatCounter(vues)} vue${vues > 1 ? "s" : ""} · ★ ${formatCounter(favTotal)} favori${favTotal > 1 ? "s" : ""}
+                </div>
+              ` : ""}
+              <div class="foot">
+                <span class="price">${formatPrice(a)}</span>
+                <button class="btn btn-navy" onclick="event.stopPropagation(); openDetail('${a.id}')">Voir</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadAds() {
+      const { data, error } = await sb
+        .from("annonces")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Erreur chargement annonces :", error);
+        document.getElementById("grid").innerHTML =
+          `<p style="color:#b42318;">Impossible de charger les annonces. Vérifiez votre clé publique Supabase.</p>`;
+        return;
+      }
+      ads = data || [];
+      renderAds();
+    }
+
+    async function loadMessages() {
+      if (!user) {
+        messages = [];
+        renderNav();
+        return;
+      }
+
+      loadLocalReadIds();
+
+      const { data: msgData, error: msgError } = await sb
+        .from("messages")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (msgError) {
+        console.error("Erreur chargement messages :", msgError);
+        return;
+      }
+
+      const baseMessages = msgData || [];
+      const ids = baseMessages.map(m => m.id);
+      let repliesByMsg = {};
+
+      if (ids.length > 0) {
+        const { data: repData, error: repError } = await sb
+          .from("reponses_messages")
+          .select("*")
+          .in("message_id", ids)
+          .order("created_at", { ascending: true });
+
+        if (!repError && repData) {
+          repliesByMsg = repData.reduce((acc, r) => {
+            if (!acc[r.message_id]) acc[r.message_id] = [];
+            acc[r.message_id].push(r);
+            return acc;
+          }, {});
+        }
+      }
+
+      messages = baseMessages.map(m => ({
+        ...m,
+        replies: repliesByMsg[m.id] || []
+      }));
+
+      renderNav();
+    }
+
+    function renderLightbox() {
+      if (!lightboxPhotos.length) return;
+      const safeIdx = ((lightboxIndex % lightboxPhotos.length) + lightboxPhotos.length) % lightboxPhotos.length;
+      lightboxIndex = safeIdx;
+
+      document.getElementById("lbImage").src = lightboxPhotos[lightboxIndex];
+      document.getElementById("lbCaption").textContent = lightboxTitle || "Photo de l'annonce";
+      document.getElementById("lbCounter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+
+      const showNav = lightboxPhotos.length > 1;
+      document.getElementById("lbPrevBtn").style.visibility = showNav ? "visible" : "hidden";
+      document.getElementById("lbNextBtn").style.visibility = showNav ? "visible" : "hidden";
+
+      const thumbsEl = document.getElementById("lbThumbs");
+      if (showNav) {
+        thumbsEl.innerHTML = lightboxPhotos.map((url, i) => `
+          <button type="button" class="lightbox-thumb ${i === lightboxIndex ? "active" : ""}" onclick="setLightboxIndex(${i})">
+            <img src="${url}" alt="Aperçu ${i + 1}" />
+          </button>
+        `).join("");
+      } else {
+        thumbsEl.innerHTML = "";
+      }
+    }
+
+    function openLightbox(photos, startIndex = 0, title = "") {
+      if (!Array.isArray(photos) || photos.length === 0) return;
+      lightboxPhotos = photos;
+      lightboxIndex = startIndex;
+      lightboxTitle = title;
+      renderLightbox();
+      document.getElementById("lightboxModal").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.remove("open");
+    }
+
+    function setLightboxIndex(idx) {
+      lightboxIndex = idx;
+      renderLightbox();
+    }
+
+    function stepLightbox(delta) {
+      if (!lightboxPhotos.length) return;
+      lightboxIndex = (lightboxIndex + delta + lightboxPhotos.length) % lightboxPhotos.length;
+      renderLightbox();
+    }
+
+    function handleLightboxBackdropClick(e) {
+      if (e.target && e.target.id === "lightboxModal") {
+        closeLightbox();
+      }
+    }
+
+    function openActiveAdLightbox(startIdx = currentDetailPhotoIndex) {
+      const ad = ads.find(a => String(a.id) === String(activeAdId));
+      if (!ad) return;
+      const photos = getAdPhotos(ad);
+      openLightbox(photos, startIdx, ad.titre);
+    }
+
+    function selectDetailPhoto(url, idx) {
+      const ad = ads.find(a => String(a.id) === String(activeAdId));
+      const alt = ad ? ad.titre : "Photo annonce";
+      currentDetailPhotoIndex = idx;
+      document.getElementById("dPhoto").innerHTML =
+        `<img src="${url}" alt="${alt}" onclick="openActiveAdLightbox(${idx})" title="Cliquer pour agrandir" />`;
+      document.querySelectorAll("#dThumbs .gallery-thumb").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+    }
+
+    function openDetail(id, options = {}) {
+      const ad = ads.find(a => String(a.id) === String(id));
+      if (!ad) return;
+      activeAdId = ad.id;
+      currentDetailPhotoIndex = 0;
+
+      const photos = getAdPhotos(ad);
+      document.getElementById("dTitle").textContent = ad.titre;
+      document.getElementById("dPhoto").innerHTML = photos.length > 0
+        ? `<img src="${photos[0]}" alt="${ad.titre}" onclick="openActiveAdLightbox(0)" title="Cliquer pour agrandir" />`
+        : `<span>${emojiByCat[ad.categorie] || "📦"}</span>`;
+
+      const thumbsEl = document.getElementById("dThumbs");
+      if (photos.length > 1) {
+        thumbsEl.innerHTML = photos.map((url, i) => `
+          <button type="button" class="gallery-thumb ${i === 0 ? "active" : ""}" onclick="selectDetailPhoto('${url}', ${i})">
+            <img src="${url}" alt="Photo ${i + 1}" />
+          </button>
+        `).join("");
+      } else {
+        thumbsEl.innerHTML = "";
+      }
+
+      const pubText = formatPublishedDate(ad.created_at);
+      const immoType = getImmoType(ad);
+      let roleLabel = "Vendeur";
+      if (ad.categorie === "Louer" || immoType === "À louer") {
+        roleLabel = "Loueur";
+      } else if (ad.categorie === "Offre d'emploi") {
+        roleLabel = "Recruteur";
+      } else if (ad.categorie === "Demande d'emploi") {
+        roleLabel = "Candidat";
+      }
+
+      document.getElementById("dMeta").innerHTML = `
+        <span class="detail-pill">${formatCategoryLabel(ad)}</span>
+        <span class="detail-pill">${ad.lieu_etat}</span>
+        <span class="detail-pill">${roleLabel} : ${ad.vendeur_pseudo}</span>
+        ${pubText ? `<span class="detail-pill">Publiée le ${pubText}</span>` : ""}
+      `;
+
+      document.getElementById("dPrice").textContent = formatPrice(ad);
+      renderDetailOwnerMetrics(ad);
+      document.getElementById("dContactInfo").textContent =
+        `Contact indiqué : ${ad.contact_externe && ad.contact_externe.trim() ? ad.contact_externe : "Via la messagerie NotreCoin"}`;
+      document.getElementById("dDesc").textContent = ad.description;
+
+      const contactBox = document.getElementById("contactBox");
+      contactBox.classList.remove("open");
+      document.getElementById("contactSent").style.display = "none";
+      document.getElementById("contactForm").reset();
+      if (user) {
+        document.getElementById("cName").value = user.name;
+        document.getElementById("cPhoneOrEmail").value = user.email;
+      }
+
+      const isOwner = isAdOwner(ad);
+      const fav = isFavoriteAd(ad.id);
+      let contactBtnLabel = "Contacter le vendeur";
+      if (ad.categorie === "Louer" || immoType === "À louer") {
+        contactBtnLabel = "Contacter le loueur";
+      } else if (ad.categorie === "Offre d'emploi") {
+        contactBtnLabel = "Contacter le recruteur";
+      } else if (ad.categorie === "Demande d'emploi") {
+        contactBtnLabel = "Contacter le candidat";
+      }
+
+      document.getElementById("dActions").innerHTML = `
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-navy" onclick="toggleContactBox()">${contactBtnLabel}</button>
+          <button type="button" class="btn btn-fav ${fav ? "active" : ""}" onclick="toggleFavorite('${ad.id}', event)">
+            ${fav ? "★ Dans les favoris" : "☆ Ajouter aux favoris"}
+          </button>
+        </div>
+        ${isOwner ? `
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="openEditAd('${ad.id}')">Modifier</button>
+            <button class="btn btn-danger" onclick="deleteAd('${ad.id}')">Supprimer</button>
+          </div>
+        ` : ""}
+      `;
+
+      document.getElementById("detailModal").classList.add("open");
+      renderDetailMap(ad);
+
+      if (!options.skipViewIncrement) {
+        incrementAdViews(ad);
+      }
+    }
+
+    function renderEditExistingPhotos() {
+      const wrap = document.getElementById("eExistingPhotos");
+      if (editKeptPhotos.length === 0) {
+        wrap.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">Aucune photo enregistrée.</span>`;
+        return;
+      }
+      wrap.innerHTML = editKeptPhotos.map((url, idx) => `
+        <div class="edit-photo-item">
+          <img src="${url}" alt="Photo ${idx + 1}" />
+          <button type="button" class="remove-photo-btn" title="Retirer cette photo" onclick="removeKeptPhoto(${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function renderEditNewPhotosPreview() {
+      const wrap = document.getElementById("eNewPhotosPreview");
+      if (editAddedFiles.length === 0) {
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.innerHTML = editAddedFiles.map((file, idx) => {
+        const tempUrl = URL.createObjectURL(file);
+        return `
+          <div class="edit-photo-item">
+            <img src="${tempUrl}" alt="${file.name}" onload="URL.revokeObjectURL(this.src)" />
+            <button type="button" class="remove-photo-btn" title="Retirer cette nouvelle photo" onclick="removeEditAddedFile(${idx})">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function removeKeptPhoto(idx) {
+      editKeptPhotos.splice(idx, 1);
+      renderEditExistingPhotos();
+    }
+
+    function removeEditAddedFile(idx) {
+      editAddedFiles.splice(idx, 1);
+      renderEditNewPhotosPreview();
+    }
+
+    function renderPostPreview() {
+      const wrap = document.getElementById("pPreviewList");
+      if (postSelectedFiles.length === 0) {
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.innerHTML = postSelectedFiles.map((file, idx) => {
+        const tempUrl = URL.createObjectURL(file);
+        return `
+          <div class="edit-photo-item">
+            <img src="${tempUrl}" alt="${file.name}" onload="URL.revokeObjectURL(this.src)" />
+            <button type="button" class="remove-photo-btn" title="Retirer cette photo" onclick="removePostFile(${idx})">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function removePostFile(idx) {
+      postSelectedFiles.splice(idx, 1);
+      renderPostPreview();
+    }
+
+    function openEditAd(id) {
+      const ad = ads.find(a => String(a.id) === String(id));
+      if (!ad) return;
+      if (!isAdOwner(ad)) {
+        alert("Seul le membre ayant déposé cette annonce peut la modifier.");
+        return;
+      }
+
+      editingAdId = ad.id;
+      editKeptPhotos = [...getAdPhotos(ad)];
+      editAddedFiles = [];
+
+      document.getElementById("eTitle").value = ad.titre || "";
+      document.getElementById("eCat").value = ad.categorie === "Automobile" ? "Automobile et moto" : (ad.categorie || "Meublement");
+      document.getElementById("eImmoType").value = getImmoType(ad) || "À vendre";
+      syncImmoTypeField("eCat", "eImmoTypeWrap");
+      syncPriceRequirement("eCat", "ePrice");
+      document.getElementById("ePrice").value = ad.prix ?? 0;
+      document.getElementById("eLoc").value = ad.lieu_etat || "";
+      document.getElementById("eContact").value = ad.contact_externe || "";
+      document.getElementById("eDesc").value = ad.description || "";
+      document.getElementById("ePhoto").value = "";
+      document.getElementById("editMsg").style.display = "none";
+
+      renderEditExistingPhotos();
+      renderEditNewPhotosPreview();
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    async function uploadPhotosList(files, userId) {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+        const { error: upErr } = await sb.storage
+          .from(BUCKET_NAME)
+          .upload(path, file, { cacheControl: "3600", upsert: false });
+
+        if (upErr) throw upErr;
+
+        const { data: pubData } = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
+        if (pubData && pubData.publicUrl) {
+          uploadedUrls.push(pubData.publicUrl);
+        }
+      }
+      return uploadedUrls;
+    }
+
+    function toggleContactBox() {
+      if (!user) { openAuth("login"); return; }
+      const ad = ads.find(a => String(a.id) === String(activeAdId));
+      const box = document.getElementById("contactBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open") && ad) {
+        document.getElementById("contactHeading").textContent =
+          `Contacter ${ad.vendeur_pseudo} au sujet de « ${ad.titre} »`;
+        document.getElementById("contactSent").style.display = "none";
+      }
+    }
+
+    async function markUserMessagesAsRead(mine) {
+      if (!user || !Array.isArray(mine) || mine.length === 0) return;
+
+      const unreadIds = [];
+      mine.forEach(m => {
+        const idStr = String(m.id);
+        if (!readMessageIds.has(idStr)) {
+          readMessageIds.add(idStr);
+          unreadIds.push(m.id);
+        }
+        m.lu = true;
+      });
+
+      saveLocalReadIds();
+      renderNav();
+
+      if (unreadIds.length > 0) {
+        try {
+          await sb
+            .from("messages")
+            .update({ lu: true })
+            .in("id", unreadIds);
+        } catch (_err) {}
+      }
+    }
+
+    function openInbox() {
+      if (!user) { openAuth("login"); return; }
+      const mine = messages.filter(isMyMessage);
+      const listEl = document.getElementById("inboxList");
+
+      if (mine.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted);">Aucun message pour le moment sur le compte <strong>${user.name}</strong>.</p>`;
+      } else {
+        listEl.innerHTML = mine.map(m => {
+          const ad = ads.find(a => a.id === m.annonce_id);
+          const isSellerView = !!(ad && ad.vendeur_id === user.id) ||
+            (m.vendeur_pseudo && m.vendeur_pseudo.toLowerCase() === user.name.toLowerCase() && m.acheteur_id !== user.id);
+
+          const repliesHtml = (m.replies || []).map(r => `
+            <div class="reply-bubble">
+              <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.2rem;">
+                Réponse de <strong>${r.auteur_pseudo}</strong> · ${new Date(r.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+              </div>
+              <div>${r.contenu}</div>
+            </div>
+          `).join("");
+
+          return `
+            <div class="msg-item">
+              <div class="msg-header">
+                <span>
+                  ${isSellerView ? `De <strong>${m.acheteur_pseudo || "Visiteur"}</strong>` : `À <strong>${m.vendeur_pseudo || "Vendeur"}</strong>`}
+                  ${m.contact_acheteur ? ` · ${m.contact_acheteur}` : ""}
+                </span>
+                <span>${new Date(m.created_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
+              </div>
+              <div class="msg-ad">Annonce : ${m.annonce_titre || (ad ? ad.titre : "Annonce")}</div>
+              <div style="white-space:pre-line;">${m.contenu}</div>
+              ${repliesHtml ? `<div class="reply-thread">${repliesHtml}</div>` : ""}
+              <div style="margin-top:0.65rem;">
+                <button type="button" class="btn btn-sm btn-light" onclick="toggleReplyForm('${m.id}')">Répondre</button>
+              </div>
+              <form class="reply-form" id="replyForm-${m.id}" onsubmit="sendReply(event, '${m.id}')">
+                <textarea rows="2" placeholder="Écrire une réponse..." required></textarea>
+                <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
+                  <button type="button" class="btn btn-sm btn-light" onclick="toggleReplyForm('${m.id}')">Annuler</button>
+                  <button type="submit" class="btn btn-sm btn-navy">Envoyer</button>
+                </div>
+              </form>
+            </div>
+          `;
+        }).join("");
+      }
+
+      markUserMessagesAsRead(mine);
+      document.getElementById("inboxModal").classList.add("open");
+    }
+
+    function toggleReplyForm(msgId) {
+      const form = document.getElementById(`replyForm-${msgId}`);
+      if (form) form.classList.toggle("open");
+    }
+
+    async function sendReply(e, msgId) {
+      e.preventDefault();
+      if (!user) return;
+      const form = e.target;
+      const textarea = form.querySelector("textarea");
+      const contenu = textarea.value.trim();
+      if (!contenu) return;
+
+      const { error } = await sb.from("reponses_messages").insert({
+        message_id: msgId,
+        auteur_id: user.id,
+        auteur_pseudo: user.name,
+        contenu
+      });
+
+      if (error) {
+        alert("Erreur lors de l'envoi de la réponse.");
+        return;
+      }
+
+      textarea.value = "";
+      form.classList.remove("open");
+      await loadMessages();
+      openInbox();
+    }
+
+    async function deleteAd(id) {
+      if (!user) return;
+      if (!confirm("Supprimer cette annonce ?")) return;
+
+      const { error } = await sb
+        .from("annonces")
+        .delete()
+        .eq("id", id)
+        .eq("vendeur_id", user.id);
+
+      if (error) {
+        alert("Impossible de supprimer l'annonce.");
+        return;
+      }
+
+      destroyDetailMap();
+      document.getElementById("detailModal").classList.remove("open");
+      await loadAds();
+    }
+
+    function openAuth(m) {
+      mode = m;
+      const isReg = mode === "register";
+      document.getElementById("authTitle").textContent = isReg ? "Inscription" : "Connexion";
+      document.getElementById("pseudoField").style.display = isReg ? "block" : "none";
+      document.getElementById("authSubmit").textContent = isReg ? "Créer le compte" : "Se connecter";
+      document.getElementById("switchRegister").className = isReg ? "btn btn-navy" : "btn btn-light";
+      document.getElementById("switchLogin").className = !isReg ? "btn btn-navy" : "btn btn-light";
+      document.getElementById("authMsg").style.display = "none";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function openPost() {
+      if (!user) { openAuth("login"); return; }
+      postSelectedFiles = [];
+      document.getElementById("postForm").reset();
+      document.getElementById("pImmoType").value = "À vendre";
+      syncImmoTypeField("pCat", "pImmoTypeWrap");
+      syncPriceRequirement("pCat", "pPrice");
+      document.getElementById("pPhoto").value = "";
+      document.getElementById("pPreviewList").innerHTML = "";
+      document.getElementById("postMsg").style.display = "none";
+      document.getElementById("postModal").classList.add("open");
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      setUserFromSession(null);
+      favoriteIds = new Set();
+      messages = [];
+      if (selectedCat === "Favoris") {
+        selectedCat = "Tous";
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "Tous"));
+      }
+      renderNav();
+      renderAds();
+      if (activeAdId) openDetail(activeAdId, { skipViewIncrement: true });
+    }
+
+    document.getElementById("pCat").addEventListener("change", () => {
+      syncImmoTypeField("pCat", "pImmoTypeWrap");
+      syncPriceRequirement("pCat", "pPrice");
+    });
+    document.getElementById("eCat").addEventListener("change", () => {
+      syncImmoTypeField("eCat", "eImmoTypeWrap");
+      syncPriceRequirement("eCat", "ePrice");
+    });
+    document.getElementById("heroPostBtn").addEventListener("click", openPost);
+    document.getElementById("closeDetail").addEventListener("click", () => {
+      destroyDetailMap();
+      document.getElementById("detailModal").classList.remove("open");
+    });
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target && e.target.id === "detailModal") {
+        destroyDetailMap();
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+    document.getElementById("closeInbox").addEventListener("click", () => document.getElementById("inboxModal").classList.remove("open"));
+    document.getElementById("closeAuth").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
+    document.getElementById("closePost").addEventListener("click", () => document.getElementById("postModal").classList.remove("open"));
+    document.getElementById("closeEdit").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
+    document.getElementById("cancelEditBtn").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
+    document.getElementById("cancelContactBtn").addEventListener("click", () => document.getElementById("contactBox").classList.remove("open"));
+    document.getElementById("switchRegister").addEventListener("click", () => openAuth("register"));
+    document.getElementById("switchLogin").addEventListener("click", () => openAuth("login"));
+    document.getElementById("closeLightbox").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrevBtn").addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lbNextBtn").addEventListener("click", () => stepLightbox(1));
+
+    document.addEventListener("keydown", e => {
+      const lbOpen = document.getElementById("lightboxModal").classList.contains("open");
+      if (!lbOpen) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    document.getElementById("cats").addEventListener("click", e => {
+      if (e.target.matches(".cat-btn")) {
+        const nextCat = e.target.dataset.cat;
+        if (nextCat === "Favoris" && !user) {
+          openAuth("login");
+          return;
+        }
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        selectedCat = nextCat;
+        renderAds();
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      query = e.target.value;
+      renderAds();
+    });
+
+    document.getElementById("pPhoto").addEventListener("change", e => {
+      const chosen = Array.from(e.target.files || []);
+      postSelectedFiles = postSelectedFiles.concat(chosen);
+      renderPostPreview();
+      e.target.value = "";
+    });
+
+    document.getElementById("ePhoto").addEventListener("change", e => {
+      const chosen = Array.from(e.target.files || []);
+      editAddedFiles = editAddedFiles.concat(chosen);
+      renderEditNewPhotosPreview();
+      e.target.value = "";
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pseudo = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      const msgEl = document.getElementById("authMsg");
+      msgEl.style.display = "none";
+
+      if (mode === "register") {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { pseudo: pseudo || email.split("@")[0] } }
+        });
+        if (error) {
+          msgEl.textContent = error.message;
+          msgEl.style.display = "block";
+          return;
+        }
+        await incrementInscritsCounter();
+        if (data.session) {
+          setUserFromSession(data.session);
+          await loadFavorites();
+          await loadFavoritesCounts();
+          await loadMessages();
+          renderAds();
+          document.getElementById("authModal").classList.remove("open");
+        } else {
+          msgEl.style.color = "#0f2537";
+          msgEl.textContent = "Compte créé ! Vérifiez votre boîte mail pour confirmer l'inscription.";
+          msgEl.style.display = "block";
+        }
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          msgEl.textContent = "Email ou mot de passe incorrect.";
+          msgEl.style.display = "block";
+          return;
+        }
+        setUserFromSession(data.session);
+        await loadFavorites();
+        await loadFavoritesCounts();
+        await loadMessages();
+        renderAds();
+        document.getElementById("authModal").classList.remove("open");
+      }
+      renderNav();
+    });
+
+    document.getElementById("postForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!user) { openAuth("login"); return; }
+      if (isPublishingAd) return;
+
+      isPublishingAd = true;
+      const btn = document.getElementById("postSubmitBtn");
+      const msgEl = document.getElementById("postMsg");
+      msgEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Publication...";
+
+      try {
+        const photosUrls = await uploadPhotosList(postSelectedFiles, user.id);
+        const chosenCat = document.getElementById("pCat").value;
+        const immoType = chosenCat === "Immobilier" ? document.getElementById("pImmoType").value : "";
+        const rawPriceVal = Number(document.getElementById("pPrice").value || 0);
+
+        const payload = {
+          titre: document.getElementById("pTitle").value.trim(),
+          categorie: chosenCat,
+          prix: Number.isNaN(rawPriceVal) ? 0 : rawPriceVal,
+          lieu_etat: document.getElementById("pLoc").value.trim(),
+          contact_externe: document.getElementById("pContact").value.trim(),
+          description: document.getElementById("pDesc").value.trim(),
+          photo_url: photosUrls[0] || "",
+          photos_urls: photosUrls,
+          vendeur_id: user.id,
+          vendeur_pseudo: user.name,
+          vues: 0,
+          favoris_count: 0
+        };
+
+        let { data: inserted, error } = await sb
+          .from("annonces")
+          .insert({ ...payload, type_immo: immoType })
+          .select()
+          .single();
+
+        if (error) {
+          const fallback = await sb.from("annonces").insert(payload).select().single();
+          if (fallback.error) throw fallback.error;
+          inserted = fallback.data;
+        }
+
+        if (chosenCat === "Immobilier" && inserted && inserted.id) {
+          localImmoTypeByAd[String(inserted.id)] = immoType;
+          saveLocalImmoTypes();
+        }
+
+        document.getElementById("postModal").classList.remove("open");
+        await loadAds();
+      } catch (err) {
+        console.error("Erreur publication annonce :", err);
+        msgEl.textContent = "Erreur lors de la publication de l'annonce.";
+        msgEl.style.display = "block";
+      } finally {
+        isPublishingAd = false;
+        btn.disabled = false;
+        btn.textContent = "Publier";
+      }
+    });
+
+    document.getElementById("editForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!user || !editingAdId) return;
+      if (isSavingEdit) return;
+
+      isSavingEdit = true;
+      const btn = document.getElementById("editSubmitBtn");
+      const msgEl = document.getElementById("editMsg");
+      msgEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Enregistrement...";
+
+      try {
+        const addedUrls = await uploadPhotosList(editAddedFiles, user.id);
+        const finalPhotos = [...editKeptPhotos, ...addedUrls];
+        const chosenCat = document.getElementById("eCat").value;
+        const immoType = chosenCat === "Immobilier" ? document.getElementById("eImmoType").value : "";
+        const rawPriceVal = Number(document.getElementById("ePrice").value || 0);
+
+        const updates = {
+          titre: document.getElementById("eTitle").value.trim(),
+          categorie: chosenCat,
+          prix: Number.isNaN(rawPriceVal) ? 0 : rawPriceVal,
+          lieu_etat: document.getElementById("eLoc").value.trim(),
+          contact_externe: document.getElementById("eContact").value.trim(),
+          description: document.getElementById("eDesc").value.trim(),
+          photo_url: finalPhotos[0] || "",
+          photos_urls: finalPhotos
+        };
+
+        let { error } = await sb
+          .from("annonces")
+          .update({ ...updates, type_immo: immoType })
+          .eq("id", editingAdId)
+          .eq("vendeur_id", user.id);
+
+        if (error) {
+          const fallback = await sb
+            .from("annonces")
+            .update(updates)
+            .eq("id", editingAdId)
+            .eq("vendeur_id", user.id);
+          if (fallback.error) throw fallback.error;
+        }
+
+        if (chosenCat === "Immobilier") {
+          localImmoTypeByAd[String(editingAdId)] = immoType;
+          saveLocalImmoTypes();
+        } else {
+          delete localImmoTypeByAd[String(editingAdId)];
+          saveLocalImmoTypes();
+        }
+
+        document.getElementById("editModal").classList.remove("open");
+        await loadAds();
+        if (String(activeAdId) === String(editingAdId)) {
+          openDetail(editingAdId, { skipViewIncrement: true });
+        }
+      } catch (err) {
+        console.error("Erreur modification annonce :", err);
+        msgEl.textContent = "Impossible d'enregistrer la modification (vérifiez vos droits RLS et le bucket Storage).";
+        msgEl.style.display = "block";
+      } finally {
+        isSavingEdit = false;
+        btn.disabled = false;
+        btn.textContent = "Enregistrer";
+      }
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!user) { openAuth("login"); return; }
+      const ad = ads.find(a => String(a.id) === String(activeAdId));
+      if (!ad) return;
+
+      const btn = document.getElementById("contactSubmitBtn");
+      btn.disabled = true;
+
+      const { error } = await sb.from("messages").insert({
+        annonce_id: ad.id,
+        annonce_titre: ad.titre,
+        vendeur_pseudo: ad.vendeur_pseudo,
+        acheteur_id: user.id,
+        acheteur_pseudo: document.getElementById("cName").value.trim(),
+        contact_acheteur: document.getElementById("cPhoneOrEmail").value.trim(),
+        contenu: document.getElementById("cMsg").value.trim(),
+        lu: false
+      });
+
+      btn.disabled = false;
+      if (error) {
+        alert("Erreur lors de l'envoi du message.");
+        return;
+      }
+
+      const sentEl = document.getElementById("contactSent");
+      sentEl.textContent = "Message envoyé ! Vous pouvez le retrouver dans « Mes messages NotreCoin ».";
+      sentEl.style.display = "block";
+      document.getElementById("cMsg").value = "";
+      await loadMessages();
+    });
+
+    sb.auth.onAuthStateChange(async (_event, sess) => {
+      setUserFromSession(sess);
+      renderNav();
+      await loadFavorites();
+      await loadFavoritesCounts();
+      await loadMessages();
+      renderAds();
+    });
+
+    (async function init() {
+      mountAdSlot();
+      loadLocalImmoTypes();
+      loadLocalAdMetrics();
+      const { data } = await sb.auth.getSession();
+      setUserFromSession(data.session);
+      renderNav();
+      await loadAndIncrementStats();
+      await loadFavorites();
+      await loadFavoritesCounts();
+      await loadAds();
+      await loadMessages();
+    })();
+  </script>
+</body>
+</html>
