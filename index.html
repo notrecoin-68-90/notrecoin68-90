@@ -1108,7 +1108,7 @@
       "Divers": "✨"
     };
 
-   function buildAdShareUrl(adId) {
+  function buildAdShareUrl(adId) {
   const url = new URL("https://mvmzryxycfuzfyvgdzkz.supabase.co/functions/v1/share-ad");
   if (adId !== undefined && adId !== null) {
     url.searchParams.set("annonce", String(adId));
