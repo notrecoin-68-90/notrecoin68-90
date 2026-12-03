@@ -168,42 +168,43 @@
       border-radius: 16px;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 1.5rem auto 2rem;
-      padding: 0 1.25rem;
-    }
+   .container {
+  max-width: 1120px;
+  margin: 1.5rem auto 2rem;
+  padding: 0 1.25rem;
+}
 
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.6rem;
-      margin-bottom: 0.85rem;
-    }
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
 
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 0.5rem 0.85rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-    }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.32rem 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
 
-    .stat-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
 
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: var(--primary);
-    }
+.stat-value {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.1;
+}
 
     .ad-banner-wrap {
       background: var(--surface);
@@ -279,7 +280,7 @@
       cursor: pointer;
     }
 
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+   .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .search {
       padding: 0.5rem 0.9rem;
@@ -1107,13 +1108,13 @@
       "Divers": "✨"
     };
 
-    function buildAdShareUrl(adId) {
-      const url = new URL("https://notrecoin-68-90.github.io/notrecoin68-90/");
-      if (adId !== undefined && adId !== null) {
-        url.searchParams.set("annonce", String(adId));
-      }
-      return url.toString();
-    }
+   function buildAdShareUrl(adId) {
+  const url = new URL("https://mvmzryxycfuzfyvgdzkz.supabase.co/functions/v1/share-ad");
+  if (adId !== undefined && adId !== null) {
+    url.searchParams.set("annonce", String(adId));
+  }
+  return url.toString();
+}
 
     async function shareAd(adId) {
       const ad = ads.find(a => String(a.id) === String(adId));
