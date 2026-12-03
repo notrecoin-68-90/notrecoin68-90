@@ -1113,6 +1113,52 @@
       "Divers": "✨"
     };
 
+    function buildAdShareUrl(adId) {
+      const url = new URL("https://notrecoin-68-90.github.io/notrecoin68-90/");
+      if (adId !== undefined && adId !== null) {
+        url.searchParams.set("annonce", String(adId));
+      }
+      return url.toString();
+    }
+
+    async function shareAd(adId) {
+      const ad = ads.find(a => String(a.id) === String(adId));
+      if (!ad) return;
+
+      const shareUrl = buildAdShareUrl(ad.id);
+      const prixLabel = formatPrice(ad);
+      const lieuLabel = ad.lieu_etat ? ` (${ad.lieu_etat})` : "";
+      const resumeTexte = `${ad.titre} — ${prixLabel}${lieuLabel} sur NotreCoin`;
+      const messageComplet = `${resumeTexte} : ${shareUrl}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${ad.titre} — NotreCoin`,
+            text: resumeTexte,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(messageComplet);
+          alert("Lien de l'annonce copié dans le presse-papiers !");
+          return;
+        } catch (_err) {}
+      }
+
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(messageComplet)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+
     function destroyDetailMap() {
       if (detailMapInstance) {
         detailMapInstance.remove();
@@ -1971,6 +2017,9 @@
           <button type="button" class="btn btn-fav ${fav ? "active" : ""}" onclick="toggleFavorite('${ad.id}', event)">
             ${fav ? "★ Dans les favoris" : "☆ Ajouter aux favoris"}
           </button>
+          <button type="button" class="btn btn-light" onclick="shareAd('${ad.id}')">
+            ↗ Partager
+          </button>
         </div>
         ${isOwner ? `
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -1987,8 +2036,7 @@
         incrementAdViews(ad);
       }
     }
-
-    function renderEditExistingPhotos() {
+function renderEditExistingPhotos() {
       const wrap = document.getElementById("eExistingPhotos");
       if (editKeptPhotos.length === 0) {
         wrap.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">Aucune photo enregistrée.</span>`;
@@ -2587,6 +2635,15 @@
       await loadFavorites();
       await loadFavoritesCounts();
       await loadAds();
+
+      const sharedAdId = new URLSearchParams(window.location.search).get("annonce");
+      if (sharedAdId) {
+        const targetAd = ads.find(a => String(a.id) === String(sharedAdId));
+        if (targetAd) {
+          openDetail(targetAd.id, { skipViewIncrement: true });
+        }
+      }
+
       await loadMessages();
     })();
   </script>
